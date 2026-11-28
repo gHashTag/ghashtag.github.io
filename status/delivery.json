@@ -1,12 +1,6 @@
 {
   "entries": [
     {
-      "source_commit": "749df9c9a776fb5180e44bd4f4ca946880aeef9f",
-      "source_committed_at": "2026-10-25T00:40:30Z",
-      "published_at": "2026-10-25T00:46:27.938722Z",
-      "delay_minutes": 6.0
-    },
-    {
       "source_commit": "d316aa66bd2a3506955a4cf8d8b5a94d7d4ac099",
       "source_committed_at": "2026-10-25T00:49:14Z",
       "published_at": "2026-10-25T00:54:49.070955Z",
@@ -299,6 +293,12 @@
       "source_committed_at": "2026-11-28T03:07:18Z",
       "published_at": "2026-11-28T03:13:50.800487Z",
       "delay_minutes": 6.5
+    },
+    {
+      "source_commit": "c2fd2a4cc3ef78afa566243a4d42804b6a6b0af0",
+      "source_committed_at": "2026-11-28T18:56:53Z",
+      "published_at": "2026-11-28T19:02:13.633256Z",
+      "delay_minutes": 5.3
     }
   ]
 }
