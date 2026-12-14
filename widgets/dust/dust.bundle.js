@@ -44343,7 +44343,6 @@ void main() {
         const tempPositions = [];
         const tempColors = [];
         const useColorSampling2 = options.particleColor === "sample";
-        const forceVertexColors = true;
         const isVideo = element.tagName.toLowerCase() === "video";
         const alphaThreshold = 128;
         const brightnessThreshold = 80;
@@ -44383,8 +44382,6 @@ void main() {
                 const colorG = g / 255;
                 const colorB = b / 255;
                 tempColors.push(colorR, colorG, colorB);
-              } else {
-                tempColors.push(1, 1, 1);
               }
             }
           }
@@ -44393,11 +44390,7 @@ void main() {
         const inkCount = Math.floor(tempPositions.length / 3);
         const ambientN = Math.max(
           700,
-          // 0.35 (owner 2026-12-11 "слайды нечитабельны"): 1.2 -> haze ~34% of
-          // particles drowning glyphs; 0.6 still too noisy at 3.7px grain; 0.35
-          // keeps depth cues, static reads as faint background. ("sample" vertex
-          // colors were tried too: bake ink arrives pre-dimmed, text lost 8x.)
-          Math.min(5600, Math.floor(inkCount * 0.35))
+          Math.min(5600, Math.floor(inkCount * 1.2))
         );
         const hazeN = Math.floor(ambientN * 0.62);
         const starN = ambientN - hazeN;
@@ -44420,7 +44413,7 @@ void main() {
           const tau = Math.random();
           const z = -0.04 - tau * 0.16;
           tempPositions.push(ux * sx, uy * sy, z);
-          if (useColorSampling2 || forceVertexColors) {
+          if (useColorSampling2) {
             const dim = 0.1 + (1 - tau) * 0.14 + Math.random() * 0.06;
             if (tau > 0.62) {
               tempColors.push(dim * 0.74, dim * 0.86, dim * 1.1);
@@ -44436,7 +44429,7 @@ void main() {
           const ux = (Math.random() * 2 - 1) * (edge ? 1.18 : 1.02);
           const uy = edge ? (Math.random() < 0.5 ? 1 : -1) * (0.48 + Math.random() * 0.62) : (Math.random() * 2 - 1) * 1.02;
           tempPositions.push(ux * sx, uy * sy, (Math.random() - 0.5) * 0.14);
-          if (useColorSampling2 || forceVertexColors) {
+          if (useColorSampling2) {
             const dim = 0.28 + Math.random() * 0.24;
             if (Math.random() < 0.18) {
               tempColors.push(dim * 1.08, dim * 0.94, dim * 0.78);
@@ -44461,7 +44454,6 @@ void main() {
       }
       const useColorSampling = options.particleColor === "sample" && colors.length > 0;
       const geometry = new BufferGeometry();
-      const hasColors = colors.length === positions.length && colors.length > 0;
       geometry.setAttribute(
         "position",
         new Float32BufferAttribute(positions, 3)
@@ -44470,7 +44462,7 @@ void main() {
         "originalPosition",
         new Float32BufferAttribute(originalPositions, 3)
       );
-      if (hasColors) {
+      if (useColorSampling) {
         geometry.setAttribute(
           "color",
           new Float32BufferAttribute(colors, 3)
@@ -44482,12 +44474,12 @@ void main() {
       }
       const material = new PointsMaterial({
         size: options.particleSize,
-        map: createCharacterSprite(options.character, options, hasColors),
+        map: createCharacterSprite(options.character, options, useColorSampling),
         transparent: true,
         // Soft stars must survive; 0.5 alphaTest erased the ambient field.
         alphaTest: 0.12,
         sizeAttenuation: true,
-        vertexColors: hasColors,
+        vertexColors: useColorSampling,
         depthWrite: false
       });
       const particleSystem = new Points(geometry, material);
@@ -44859,8 +44851,8 @@ void main() {
     "K_CLOUD_HOLD_MS": 280,
     "K_GATHER_MS": 1200,
     "K_RETURN_SPEED_E2": 92,
-    "K_PARTICLE_SIZE_E4": 85,
-    "K_SAMPLING": 4,
+    "K_PARTICLE_SIZE_E4": 22,
+    "K_SAMPLING": 3,
     "K_VELOCITY_INFLUENCE_E2": 8,
     "K_CANVAS_LONG": 1920,
     "K_GLYPH_LBL_PX": 58,
@@ -45768,6 +45760,7 @@ void main() {
       character: "\u25CF",
       fontSize: 40,
       fontFamily: "Inter, system-ui, sans-serif",
+      particleSize: 34e-4,
       particleColor: "#e8eef6",
       sampling: 3,
       tilt: false,
