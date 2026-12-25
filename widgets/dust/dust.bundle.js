@@ -1,4 +1,29 @@
 var T27DustMod = (() => {
+  // Letter style overrides (owner 2026-12-18, TutorChrome font pick).
+  // Seed order: URL > saved (localStorage) > law default (baked contract) --
+  // no JS literals beyond the documented fallback of K_DUST_FONT_FAMILY.
+  var letterStyle = (() => {
+    try {
+      const raw = window.localStorage && window.localStorage.getItem("t27-letter-style");
+      const saved = raw ? JSON.parse(raw) : null;
+      if (saved && typeof saved === "object") return saved;
+    } catch (err) {}
+    return {};
+  })();
+  function letterStyleSave() {
+    try {
+      if (window.localStorage) window.localStorage.setItem("t27-letter-style", JSON.stringify(letterStyle));
+    } catch (err) {}
+  }
+  function currentLetterStyle() {
+    const kit = typeof T27DustUiKit !== "undefined" ? T27DustUiKit : {};
+    return {
+      fontFamily: letterStyle.fontFamily || kit.K_DUST_FONT_FAMILY || "Inter, system-ui, sans-serif",
+      fontWeight: letterStyle.fontWeight || "",
+      fontScale: Number(letterStyle.fontScale) > 0 ? Number(letterStyle.fontScale) : 1,
+      letterSpacing: letterStyle.letterSpacing || kit.K_GLYPH_LETTER_SPACING || "0.03em"
+    };
+  }
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -23,11 +48,13 @@ var T27DustMod = (() => {
     blendScenes: () => blendScenes,
     easeScroll: () => easeScroll,
     flush: () => flush,
+    getLetterStyle: () => getLetterStyle,
     morphScene: () => morphScene,
     morphTo: () => morphTo,
     mount: () => mount,
     pointsFromScene: () => pointsFromScene,
     sceneFromSlide: () => sceneFromSlide,
+    setLetterStyle: () => setLetterStyle,
     sigma: () => sigma,
     slopeAt: () => slopeAt,
     words: () => words
@@ -44851,12 +44878,12 @@ void main() {
     "K_CLOUD_HOLD_MS": 280,
     "K_GATHER_MS": 1200,
     "K_RETURN_SPEED_E2": 92,
-    "K_PARTICLE_SIZE_E4": 22,
-    "K_SAMPLING": 3,
+    "K_PARTICLE_SIZE_E4": 68,
+    "K_SAMPLING": 2,
     "K_VELOCITY_INFLUENCE_E2": 8,
     "K_CANVAS_LONG": 1920,
-    "K_GLYPH_LBL_PX": 58,
-    "K_GLYPH_SUB_PX": 32,
+    "K_GLYPH_LBL_PX": 80,
+    "K_GLYPH_SUB_PX": 52,
     "K_GLYPH_SUB_STROKE_E2": 14,
     "K_GLYPH_LETTER_SPACING": "0.03em",
     "K_GLYPH_TEXT_FILL": "#f8fafc",
@@ -44961,8 +44988,37 @@ void main() {
       shelfPoses: Object.assign({}, DEFAULT_SHELF_POSES),
       restPoseClasses: Array.isArray(w.K_DUST_REST) ? w.K_DUST_REST : [],
       colors,
-      canvasLong: Number(w.K_DUST_CANVAS) || Number(T27DustUiKit.K_CANVAS_LONG) || 1920
+      canvasLong: Number(w.K_DUST_CANVAS) || Number(T27DustUiKit.K_CANVAS_LONG) || 1920,
+      plateParticle: plateFromWidget(w)
     });
+  }
+  function plateFromWidget(w) {
+    const plate = {};
+    const map = [
+      ["K_DUST_SAMPLING", "sampling", "num"],
+      ["K_DUST_PARTICLE_SIZE_E4", "particleSize", "e4"],
+      ["K_DUST_FONT_SIZE", "fontSize", "num"],
+      ["K_DUST_FONT_FAMILY", "fontFamily", "str"],
+      ["K_DUST_PARTICLE_COLOR", "particleColor", "str"],
+      ["K_DUST_CLOUD", "cloud", "num"],
+      ["K_DUST_CLOUD_SHAPE", "cloudShape", "str"],
+      ["K_DUST_CLOUD_ARMS", "cloudArms", "num"],
+      ["K_DUST_CLOUD_TWIST", "cloudTwist", "num"],
+      ["K_DUST_CLOUD_FILL", "cloudFill", "num"],
+      ["K_DUST_CLOUD_DRIFT", "cloudDrift", "num"],
+      ["K_DUST_CLOUD_HOLD_MS", "cloudHold", "num"],
+      ["K_DUST_GATHER_MS", "gatherMs", "num"],
+      ["K_DUST_RETURN_SPEED", "returnSpeed", "num"],
+      ["K_DUST_VELOCITY_INFLUENCE", "velocityInfluence", "num"],
+      ["K_DUST_DISPLACE_STRENGTH", "displaceStrength", "num"],
+      ["K_DUST_DISPLACE_RADIUS", "displaceRadius", "num"]
+    ];
+    for (const [wk, pk, kind] of map) {
+      const raw = w[wk];
+      if (raw === void 0 || raw === null || raw === "") continue;
+      plate[pk] = kind === "num" ? Number(raw) : kind === "e4" ? Number(raw) / 1e4 : String(raw);
+    }
+    return plate;
   }
   function normalizeTheme(raw) {
     if (!raw || !raw.id) throw new Error("dust theme needs id");
@@ -45037,7 +45093,7 @@ void main() {
     const visW = visH * aspect2;
     const sampleW = aspect2 >= 1 ? 2200 : Math.round(2200 * aspect2);
     const sampleH = aspect2 >= 1 ? Math.round(2200 / aspect2) : 2200;
-    return Math.min(visW / sampleW, visH / sampleH) * 0.52;
+    return Math.min(visW / sampleW, visH / sampleH) * 0.22;
   }
   function cloudHold() {
     return /[?&]phase=cloud\b/.test(location.search);
@@ -45117,7 +45173,8 @@ void main() {
           if (Number.isFinite(o)) el.style.opacity = String(lift(o));
         }
         if (tag === "text" || tag === "tspan") {
-          el.style.fontFamily = "Inter, system-ui, sans-serif";
+          const ls = currentLetterStyle();
+          el.style.fontFamily = ls.fontFamily;
           const sub = src.classList && src.classList.contains("sub");
           const lbl = src.classList && src.classList.contains("lbl");
           const attrPx = parseFloat(src.getAttribute("font-size"));
@@ -45125,10 +45182,11 @@ void main() {
           const subPx = Number(T27DustUiKit.K_GLYPH_SUB_PX) || 28;
           const classPx = lbl ? lblPx : sub ? subPx : 0;
           const px2 = classPx || attrPx || parseFloat(cs.fontSize) || 18;
-          el.style.fontSize = px2 + "px";
-          el.setAttribute("font-size", String(px2));
-          el.style.fontWeight = lbl ? "800" : "700";
-          el.style.letterSpacing = T27DustUiKit.K_GLYPH_LETTER_SPACING || "0.03em";
+          const scaledPx = Math.max(6, Math.round(px2 * ls.fontScale));
+          el.style.fontSize = scaledPx + "px";
+          el.setAttribute("font-size", String(scaledPx));
+          el.style.fontWeight = ls.fontWeight || (lbl ? "800" : "700");
+          el.style.letterSpacing = ls.letterSpacing;
           el.style.opacity = "1";
           el.style.visibility = "visible";
           const ink = sub ? T27DustUiKit.K_GLYPH_SUB_FILL || "#e2e8f0" : T27DustUiKit.K_GLYPH_TEXT_FILL || text || "#f8fafc";
@@ -45499,6 +45557,10 @@ void main() {
           Promise.all(plates.map((item) => item.flush())).then(() => {
             busy = false;
             setTimeout(loop, 180);
+          }).catch((e) => {
+            busy = false;
+            console.error("dust bake loop flush failed -- loop continues", e);
+            setTimeout(loop, 180);
           });
         };
         setTimeout(loop, 180);
@@ -45716,12 +45778,31 @@ void main() {
   }
   function installGlobals(api2) {
     if (typeof window === "undefined") return api2;
+    api2.getLetterStyle = () => Object.assign({}, currentLetterStyle(), letterStyle);
+    api2.setLetterStyle = (next) => {
+        const patch = next && typeof next === "object" ? next : {};
+        for (const k of ["fontFamily", "fontWeight", "fontScale", "letterSpacing"]) {
+          if (!(k in patch)) continue;
+          if (patch[k] === void 0 || patch[k] === null || patch[k] === "") delete letterStyle[k];
+          else letterStyle[k] = patch[k];
+        }
+        letterStyleSave();
+        const ls = currentLetterStyle();
+        const livePatch = {
+          fontFamily: ls.fontFamily,
+          letterSpacing: ls.letterSpacing
+        };
+      if (api2.flush) api2.flush().catch(() => {});
+      return Object.assign({}, currentLetterStyle());
+    };
     window.T27Dust = {
       mount: api2.mount,
       flush: api2.flush,
       morphTo: api2.morphTo,
       morphScene: api2.morphScene,
-      words: api2.words
+      words: api2.words,
+      getLetterStyle: api2.getLetterStyle,
+      setLetterStyle: api2.setLetterStyle
     };
     window.T27DustFactory = {
       registerTheme,
@@ -45760,9 +45841,7 @@ void main() {
       character: "\u25CF",
       fontSize: 40,
       fontFamily: "Inter, system-ui, sans-serif",
-      particleSize: 34e-4,
       particleColor: "#e8eef6",
-      sampling: 3,
       tilt: false,
       cloud: 1.05,
       // Galaxy = exponential-disk spiral + clumpy haze (feel from RT/ISM lit.).
@@ -45771,7 +45850,6 @@ void main() {
       cloudTwist: 3.12,
       cloudFill: 1.42,
       cloudFillAspect: 16 / 9,
-      cloudDrift: 68e-5,
       gather: true,
       // FIRST PAINT — skill: cloudHold 280 + gatherMs 1200 + returnSpeed 0.16.
       cloudHold: 280,
@@ -45780,7 +45858,6 @@ void main() {
       displaceStrength: 0.28,
       displaceRadius: 0.09,
       velocityInfluence: 0.18,
-      returnSpeed: 0.16,
       videoUpdateRate: 120
     },
     wordParticle: {
@@ -45788,7 +45865,6 @@ void main() {
       fontSize: 64,
       fontFamily: "Inter, system-ui, sans-serif",
       particleColor: "#f7f9fb",
-      sampling: 3,
       tilt: false,
       cloud: 1.7,
       gather: true,
@@ -46375,6 +46451,8 @@ void main() {
   var morphTo = api.morphTo;
   var morphScene = api.morphScene;
   var words = api.words;
+  var getLetterStyle = api.getLetterStyle;
+  var setLetterStyle = api.setLetterStyle;
   return __toCommonJS(dust_exports);
 })();
-window.T27Dust={mount:T27DustMod.mount,flush:T27DustMod.flush,morphTo:T27DustMod.morphTo,morphScene:T27DustMod.morphScene,words:T27DustMod.words};
+window.T27Dust={mount:T27DustMod.mount,flush:T27DustMod.flush,morphTo:T27DustMod.morphTo,morphScene:T27DustMod.morphScene,words:T27DustMod.words,getLetterStyle:T27DustMod.getLetterStyle,setLetterStyle:T27DustMod.setLetterStyle};

@@ -726,6 +726,14 @@ function createDust(themeIdOrTheme, deps) {
         Promise.all(plates.map((item) => item.flush())).then(() => {
           busy = false;
           setTimeout(loop, 180);
+        }).catch((e) => {
+          // ONE rejected flush must not kill the loop: without this catch the
+          // promise chain ends here forever and the letters freeze (the
+          // particle_bakery machine now also drives explicit re-bakes, but the
+          // internal loop must survive on its own).
+          busy = false;
+          console.error('dust bake loop flush failed -- loop continues', e);
+          setTimeout(loop, 180);
         });
       };
       setTimeout(loop, 180);

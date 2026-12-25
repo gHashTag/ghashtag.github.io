@@ -44343,7 +44343,6 @@ void main() {
         const tempPositions = [];
         const tempColors = [];
         const useColorSampling2 = options.particleColor === "sample";
-        const forceVertexColors = true;
         const isVideo = element.tagName.toLowerCase() === "video";
         const alphaThreshold = 128;
         const brightnessThreshold = 80;
@@ -44383,8 +44382,6 @@ void main() {
                 const colorG = g / 255;
                 const colorB = b / 255;
                 tempColors.push(colorR, colorG, colorB);
-              } else {
-                tempColors.push(1, 1, 1);
               }
             }
           }
@@ -44393,11 +44390,7 @@ void main() {
         const inkCount = Math.floor(tempPositions.length / 3);
         const ambientN = Math.max(
           700,
-          // 0.35 (owner 2026-12-11 "слайды нечитабельны"): 1.2 -> haze ~34% of
-          // particles drowning glyphs; 0.6 still too noisy at 3.7px grain; 0.35
-          // keeps depth cues, static reads as faint background. ("sample" vertex
-          // colors were tried too: bake ink arrives pre-dimmed, text lost 8x.)
-          Math.min(5600, Math.floor(inkCount * 0.35))
+          Math.min(5600, Math.floor(inkCount * 1.2))
         );
         const hazeN = Math.floor(ambientN * 0.62);
         const starN = ambientN - hazeN;
@@ -44420,7 +44413,7 @@ void main() {
           const tau = Math.random();
           const z = -0.04 - tau * 0.16;
           tempPositions.push(ux * sx, uy * sy, z);
-          if (useColorSampling2 || forceVertexColors) {
+          if (useColorSampling2) {
             const dim = 0.1 + (1 - tau) * 0.14 + Math.random() * 0.06;
             if (tau > 0.62) {
               tempColors.push(dim * 0.74, dim * 0.86, dim * 1.1);
@@ -44436,7 +44429,7 @@ void main() {
           const ux = (Math.random() * 2 - 1) * (edge ? 1.18 : 1.02);
           const uy = edge ? (Math.random() < 0.5 ? 1 : -1) * (0.48 + Math.random() * 0.62) : (Math.random() * 2 - 1) * 1.02;
           tempPositions.push(ux * sx, uy * sy, (Math.random() - 0.5) * 0.14);
-          if (useColorSampling2 || forceVertexColors) {
+          if (useColorSampling2) {
             const dim = 0.28 + Math.random() * 0.24;
             if (Math.random() < 0.18) {
               tempColors.push(dim * 1.08, dim * 0.94, dim * 0.78);
@@ -44461,7 +44454,6 @@ void main() {
       }
       const useColorSampling = options.particleColor === "sample" && colors.length > 0;
       const geometry = new BufferGeometry();
-      const hasColors = colors.length === positions.length && colors.length > 0;
       geometry.setAttribute(
         "position",
         new Float32BufferAttribute(positions, 3)
@@ -44470,7 +44462,7 @@ void main() {
         "originalPosition",
         new Float32BufferAttribute(originalPositions, 3)
       );
-      if (hasColors) {
+      if (useColorSampling) {
         geometry.setAttribute(
           "color",
           new Float32BufferAttribute(colors, 3)
@@ -44482,12 +44474,12 @@ void main() {
       }
       const material = new PointsMaterial({
         size: options.particleSize,
-        map: createCharacterSprite(options.character, options, hasColors),
+        map: createCharacterSprite(options.character, options, useColorSampling),
         transparent: true,
         // Soft stars must survive; 0.5 alphaTest erased the ambient field.
         alphaTest: 0.12,
         sizeAttenuation: true,
-        vertexColors: hasColors,
+        vertexColors: useColorSampling,
         depthWrite: false
       });
       const particleSystem = new Points(geometry, material);
@@ -44859,12 +44851,12 @@ void main() {
     "K_CLOUD_HOLD_MS": 280,
     "K_GATHER_MS": 1200,
     "K_RETURN_SPEED_E2": 92,
-    "K_PARTICLE_SIZE_E4": 85,
-    "K_SAMPLING": 4,
+    "K_PARTICLE_SIZE_E4": 68,
+    "K_SAMPLING": 2,
     "K_VELOCITY_INFLUENCE_E2": 8,
     "K_CANVAS_LONG": 1920,
-    "K_GLYPH_LBL_PX": 58,
-    "K_GLYPH_SUB_PX": 32,
+    "K_GLYPH_LBL_PX": 80,
+    "K_GLYPH_SUB_PX": 52,
     "K_GLYPH_SUB_STROKE_E2": 14,
     "K_GLYPH_LETTER_SPACING": "0.03em",
     "K_GLYPH_TEXT_FILL": "#f8fafc",
@@ -44969,8 +44961,37 @@ void main() {
       shelfPoses: Object.assign({}, DEFAULT_SHELF_POSES),
       restPoseClasses: Array.isArray(w.K_DUST_REST) ? w.K_DUST_REST : [],
       colors,
-      canvasLong: Number(w.K_DUST_CANVAS) || Number(T27DustUiKit.K_CANVAS_LONG) || 1920
+      canvasLong: Number(w.K_DUST_CANVAS) || Number(T27DustUiKit.K_CANVAS_LONG) || 1920,
+      plateParticle: plateFromWidget(w)
     });
+  }
+  function plateFromWidget(w) {
+    const plate = {};
+    const map = [
+      ["K_DUST_SAMPLING", "sampling", "num"],
+      ["K_DUST_PARTICLE_SIZE_E4", "particleSize", "e4"],
+      ["K_DUST_FONT_SIZE", "fontSize", "num"],
+      ["K_DUST_FONT_FAMILY", "fontFamily", "str"],
+      ["K_DUST_PARTICLE_COLOR", "particleColor", "str"],
+      ["K_DUST_CLOUD", "cloud", "num"],
+      ["K_DUST_CLOUD_SHAPE", "cloudShape", "str"],
+      ["K_DUST_CLOUD_ARMS", "cloudArms", "num"],
+      ["K_DUST_CLOUD_TWIST", "cloudTwist", "num"],
+      ["K_DUST_CLOUD_FILL", "cloudFill", "num"],
+      ["K_DUST_CLOUD_DRIFT", "cloudDrift", "num"],
+      ["K_DUST_CLOUD_HOLD_MS", "cloudHold", "num"],
+      ["K_DUST_GATHER_MS", "gatherMs", "num"],
+      ["K_DUST_RETURN_SPEED", "returnSpeed", "num"],
+      ["K_DUST_VELOCITY_INFLUENCE", "velocityInfluence", "num"],
+      ["K_DUST_DISPLACE_STRENGTH", "displaceStrength", "num"],
+      ["K_DUST_DISPLACE_RADIUS", "displaceRadius", "num"]
+    ];
+    for (const [wk, pk, kind] of map) {
+      const raw = w[wk];
+      if (raw === void 0 || raw === null || raw === "") continue;
+      plate[pk] = kind === "num" ? Number(raw) : kind === "e4" ? Number(raw) / 1e4 : String(raw);
+    }
+    return plate;
   }
   function normalizeTheme(raw) {
     if (!raw || !raw.id) throw new Error("dust theme needs id");
@@ -45045,7 +45066,7 @@ void main() {
     const visW = visH * aspect2;
     const sampleW = aspect2 >= 1 ? 2200 : Math.round(2200 * aspect2);
     const sampleH = aspect2 >= 1 ? Math.round(2200 / aspect2) : 2200;
-    return Math.min(visW / sampleW, visH / sampleH) * 0.52;
+    return Math.min(visW / sampleW, visH / sampleH) * 0.22;
   }
   function cloudHold() {
     return /[?&]phase=cloud\b/.test(location.search);
@@ -45507,6 +45528,10 @@ void main() {
           Promise.all(plates.map((item) => item.flush())).then(() => {
             busy = false;
             setTimeout(loop, 180);
+          }).catch((e) => {
+            busy = false;
+            console.error("dust bake loop flush failed -- loop continues", e);
+            setTimeout(loop, 180);
           });
         };
         setTimeout(loop, 180);
@@ -45769,7 +45794,6 @@ void main() {
       fontSize: 40,
       fontFamily: "Inter, system-ui, sans-serif",
       particleColor: "#e8eef6",
-      sampling: 3,
       tilt: false,
       cloud: 1.05,
       // Galaxy = exponential-disk spiral + clumpy haze (feel from RT/ISM lit.).
@@ -45778,7 +45802,6 @@ void main() {
       cloudTwist: 3.12,
       cloudFill: 1.42,
       cloudFillAspect: 16 / 9,
-      cloudDrift: 68e-5,
       gather: true,
       // FIRST PAINT — skill: cloudHold 280 + gatherMs 1200 + returnSpeed 0.16.
       cloudHold: 280,
@@ -45787,7 +45810,6 @@ void main() {
       displaceStrength: 0.28,
       displaceRadius: 0.09,
       velocityInfluence: 0.18,
-      returnSpeed: 0.16,
       videoUpdateRate: 120
     },
     wordParticle: {
@@ -45795,7 +45817,6 @@ void main() {
       fontSize: 64,
       fontFamily: "Inter, system-ui, sans-serif",
       particleColor: "#f7f9fb",
-      sampling: 3,
       tilt: false,
       cloud: 1.7,
       gather: true,
