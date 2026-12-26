@@ -46,6 +46,14 @@ for lang_root in blog ru/blog; do
   fi
 done
 
+# The layout of the framed chat lives in embed.html (t27-chat). An older chat published over it
+# leaves a black band above the panel and a serif font, so such a publish stops here.
+if grep -q 'html body .cc.is-open { position: absolute; inset: 0' embed.html 2>/dev/null; then
+  green "embed.html holds the layout of the framed chat"
+else
+  red "embed.html has lost the layout of the framed chat: take it from main of t27-chat"
+fi
+
 if [ "$(cat CNAME 2>/dev/null)" = "t27.ai" ]; then
   green "CNAME is t27.ai"
 else
