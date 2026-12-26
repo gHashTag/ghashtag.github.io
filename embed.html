@@ -15,6 +15,31 @@
     html.chat-boot #boot { position: fixed; inset: 0; min-height: 0; height: auto; background: #000; }
     html.chat-boot #boot::after { content: ""; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.2); border-top-color: #f8f8f8; animation: bootSpin 1s linear infinite; }
     @keyframes bootSpin { to { transform: rotate(360deg); } }
+
+    /*
+     * THE FRAMED PANEL FILLS ITS FRAME. CHAT_CSS places .cc for a full lesson
+     * page (top 84px, right 20px, 320px wide) and reads var(--font) from the
+     * host; the rules that undo that hang on .cc-embed-frame, a wrapper this
+     * entry does not render. Without the block below the frame shows a black
+     * band above the panel, a gap at its right and a serif fallback font.
+     */
+    @font-face { font-family: Outfit; src: url('/fonts/outfit-latin.woff2') format('woff2'); font-weight: 400 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212 }
+    @font-face { font-family: 'JetBrains Mono'; src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2'); font-weight: 400 500; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212 }
+    @font-face { font-family: 'JetBrains Mono'; src: url('/fonts/jetbrains-mono-cyrillic.woff2') format('woff2'); font-weight: 400 500; font-display: swap; unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116 }
+    :root { --font: Outfit, system-ui, -apple-system, sans-serif; --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; }
+    html body .cc, html body .cc.is-open { position: absolute; inset: 0; width: auto; max-width: none; height: auto; max-height: none; padding: 0; border: 0; box-sizing: border-box; clip-path: none; font-family: var(--font); }
+    /* Head: the name on one line, the lesson under it at full width. */
+    html body .cc-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: center; padding: 12px 16px; }
+    html body .cc-av-btn { grid-row: 1 / 3; }
+    html body .cc-title { align-self: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 16px/1.2 var(--font); letter-spacing: -.01em; }
+    html body .cc-ctx { grid-column: 2; align-self: start; justify-self: start; box-sizing: border-box; font: 500 11px/1.2 var(--mono); letter-spacing: 0; }
+    html body .cc-title:last-child { grid-row: 1 / 3; align-self: center; }
+    html body .cc-hint { padding: 12px 16px 0; font-size: 13px; line-height: 1.45; }
+    html body .cc-log { min-height: 0; padding: 12px 16px; }
+    html body .cc-form { flex: none; margin: 8px 16px 12px; }
+    html body .cc-in { font-family: var(--font); }
+    /* Agent row: label and modes share one baseline and fit 300px. */
+    html body .cc .agent-shimmer { font-size: 13px; }
   </style>
   <script>
     // Same embed signal as the host: when framed on a course-chat route, mark
