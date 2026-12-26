@@ -171,17 +171,17 @@ function highlightCode(code, lang) {
   });
 }
 var CLS_COLOR = {
-  kw: "#FFD700",
+  kw: "#7cc0ff",
   // --golden: the keywords that give a spec its shape
-  num: "#5ad4ff",
-  str: "#c9a2ff",
-  ident: "#00FF88",
+  num: "#ffbf73",
+  str: "#a8f0a0",
+  ident: "#e9eef6",
   // --accent
-  op: "#ff9ec4",
-  punct: "#7c8794",
-  comment: "#6b7480",
-  type: "#ffb454",
-  plain: "#d6dde4"
+  op: "#cda6ff",
+  punct: "#b9c4d4",
+  comment: "#9aa6b8",
+  type: "#5fe9dc",
+  plain: "#e9eef6"
 };
 
 // src/lib/explorerTheme.ts
