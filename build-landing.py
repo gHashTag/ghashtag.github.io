@@ -1152,3 +1152,5 @@ if __name__ == "__main__":
             + "".join(f"Sitemap: {SITE}/{p}\n" for p in sitemaps)
         )
     print("wrote sitemap.xml, robots.txt")
+    import front  # the front pages of the HUD go last (front.py)
+    front.place()
