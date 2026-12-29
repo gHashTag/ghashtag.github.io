@@ -45,9 +45,9 @@ module clients {
         "0000000000000000000000000000000000000000000000000000000000000000"
     ];
     pub const SPEC    : [7]str = [
-        "good-time-agency: whitelabel_engine.t27; t27-apps-factory: funnels/givel.t27",
-        "t27-apps-factory: examples/specs/goodtime.t27 (app) + funnels/goodtime.t27 (partner onboarding)",
-        "t27-apps-factory: dist/leela.html (spec of record: funnels/leela.t27)",
+        "t27-apps-clients: specs/givel.t27@043a02f2873ccf6b; served build is the good-time-agency whitelabel trunk",
+        "t27-apps-clients: specs/goodtime.t27@be135ec6a6aa191c (app) + t27-apps-factory: funnels/goodtime.t27 (partner onboarding)",
+        "t27-apps-clients: specs/leela.t27@b9fbae00da303cc1 (72-square board game)",
         "good-time-agency: woody_concierge_bot.t27",
         "good-time-agency: turbobot_concierge.t27, turbobot_config_en*.json",
         "t27-apps-factory: examples/specs/bakery.t27",
