@@ -1416,6 +1416,14 @@ html, body { overflow-x: hidden; }
 /* object card cover thumbnail */
 .object-thumb { flex: none; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: var(--kit-surface); }
 @media (max-width: 380px) { .object-thumb { width: 52px; height: 52px; } }
+
+/* large preview banner for catalog object cards */
+.objects .object { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.objects .object-thumb { width: 100%; height: 190px; object-fit: cover; display: block; border-radius: 12px 12px 0 0; background: var(--kit-surface); }
+.objects .object > span { padding: 12px 16px 14px; }
+.objects .object-icon { flex: none; width: 100%; height: 190px; display: grid; place-items: center; background: var(--kit-surface); border-radius: 12px 12px 0 0; }
+.objects .object-icon .mark { width: 46px; height: 46px; }
+@media (max-width: 380px) { .objects .object-thumb, .objects .object-icon { height: 150px; } }
 </style>
 </head>
 <body class="is-still">
@@ -1915,7 +1923,7 @@ ${Ce}
         </article></li>`},O=s&&Array.isArray(s.items)?s.items:[],F=h=>`<li data-group="all"><article class="feature-card" data-cms-item="${c(h.id||"")}">
           <div class="feature-cover" style="background-image:url(${c(h.cover||h.gallery&&h.gallery[0]||"")})"></div>
           <div class="feature-body"><h3 class="feature-title">${c(h.title||"")}</h3><p class="feature-desc">${c(h.description||"")}</p></div>
-        </article></li>`,I=E()?{events:d.length>0,tours:$.length>0,quests:u.length>0}:{},Z=t.OBJ_IDS.map((h,D)=>{let J=E()?t.OBJ_GROUPS[D]:"all";if(J!=="all"&&I[J])return"";let Y=t.OBJ_COVER&&t.OBJ_COVER[D]||"",ya=Y?`<img class="object-thumb" src="${c(Y)}" alt="" loading="lazy" />`:g(t.OBJ_MARKS[D]);return`<li data-group="${J}"><button type="button" class="kit-choice object" data-pick="${h}">
+        </article></li>`,I=E()?{events:d.length>0,tours:$.length>0,quests:u.length>0}:{},Z=t.OBJ_IDS.map((h,D)=>{let J=E()?t.OBJ_GROUPS[D]:"all";if(J!=="all"&&I[J])return"";let Y=t.OBJ_COVER&&t.OBJ_COVER[D]||"",ya=Y?`<img class="object-thumb" src="${c(Y)}" alt="" loading="lazy" />`:`<span class="object-icon">${g(t.OBJ_MARKS[D])}</span>`;return`<li data-group="${J}"><button type="button" class="kit-choice object" data-pick="${h}">
 ${ya}<span><b>${r(t.OBJ_NAMES[D])}</b><small>${r(t.OBJ_NOTES[D])}</small></span></button></li>`}).join(""),mt=[...d.map(h=>f(h,"event")),...$.map(h=>f(h,"tour")),...u.map(h=>f(h,"quest")),...S.map(rt)].join("");return`${b(i)}${x()}<ul class="objects">${O.map(F).join("")}${mt}${Z}</ul>`},info:i=>`${b(i)}<ul class="info-list">${t.SLIDE_WORDS.map((d,u)=>`<li class="info-block"><h2>${r(d)}</h2><p>${r(t.SLIDE_LINES[u]??"")}</p></li>`).join("")}</ul>
 <section class="referral-block">
   <h2>${l.invite}</h2>
