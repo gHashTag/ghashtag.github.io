@@ -1350,6 +1350,42 @@ html, body { overflow-x: hidden; }
 .estate-specs { color: var(--kit-dust); font: 600 10.5px var(--kit-mono); letter-spacing: .06em; text-transform: uppercase; }
 .detail-price { font: 700 18px Outfit, system-ui, sans-serif; color: #fff; }
 .feature-badge--price { background: rgba(255, 255, 255, .92); color: #000; font-weight: 700; }
+
+/* ---- language select pill: text-aligned, custom chevron, works in LTR and RTL ---- */
+.bar .lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  min-height: 44px;
+  height: 44px;
+  min-width: 132px;
+  padding: 0;
+  padding-inline: 20px 44px;
+  border: 1px solid var(--kit-line);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+.bar .lang-select::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 18px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-50%) rotate(45deg);
+}
+.bar .lang-select option {
+  background: #111;
+  color: #fff;
+}
 </style>
 </head>
 <body class="is-still">
