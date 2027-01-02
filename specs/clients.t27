@@ -34,18 +34,18 @@ module clients {
     ];
     pub const URL     : [6]str = ["/apps/givel/", "/apps/goodtime/", "/apps/leela/", "/apps/turbobot/", "/apps/bakery/", "/apps/teahouse/"];
     pub const SHA256  : [6]str = [
-        "f05a8b579f09a3fbe05a877569ebbe6265b5027790ecc119ab0fee62e8648491",
-        "204c9459bd8f6cf1a7a4e44f8f7ac90b74deab8b2d52f6e62a3b93349b046ace",
-        "da2e87b9ef116624092a54249800a61b204831495ab4654e5e97bf247a712469",
-        "f7d4908b10c69726ad0b3ed408f591677effa34e85f24508117ad0af669a8aea",
+        "f0515ff4b03d0d2a8dbd7a08b74c7c1f38aea6ecd86c672a2a4f279fb2bd34e6",
+        "af7946756d491ddb650e12c776298ca0e5712a6f25effe3e5f0c0707fd1a30f5",
+        "c5ec7f33d25081d98b7c5de1bc37c76400fd7b58765d0ca9b72683b6a065c5e0",
+        "9a20d7517d419fe077dc979e2a5855b16b33dba1bae8e0bc0454e14c79947717",
         "0000000000000000000000000000000000000000000000000000000000000000",
-        "0000000000000000000000000000000000000000000000000000000000000000"
+        "0000000000000000000000000000000000000000000000000000000000000000",
     ];
     pub const SPEC    : [6]str = [
-        "t27-apps-clients: specs/givel.t27@043a02f2873ccf6b; served build is the good-time-agency whitelabel trunk",
-        "t27-apps-clients: specs/goodtime.t27@be135ec6a6aa191c (app) + t27-apps-factory: funnels/goodtime.t27 (partner onboarding)",
-        "t27-apps-clients: specs/leela.t27@b9fbae00da303cc1 (72-square board game)",
-        "good-time-agency: turbobot_concierge.t27, turbobot_config_en*.json",
+        "t27-apps-clients: specs/givel.t27@043a02f2873ccf6b (factory build, goodtime design)",
+        "t27-apps-factory: examples/specs/goodtime.t27 (factory build, goodtime design)",
+        "t27-apps-clients: specs/leela.t27@b9fbae00da303cc1 (factory build, board game)",
+        "t27-apps-clients: specs/turbobot.t27 (factory build, goodtime design)",
         "t27-apps-factory: examples/specs/bakery.t27",
         "t27-apps-factory: examples/specs/teahouse.t27"
     ];
