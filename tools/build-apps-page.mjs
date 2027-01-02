@@ -108,7 +108,7 @@ function page(f, version) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Applications &mdash; t27.ai</title>
-<meta name="description" content="Client applications on t27.ai: GIVEL, Good Time Agency, Leela. Open one from the SWARM marketplace.">
+<meta name="description" content="Client applications on t27.ai: GIVEL, Good Time Agency, Leela, Аренда авто и байков. Open one from the SWARM marketplace.">
 <style>
   :root { --ink:#f8f8f8; --dim:#8a8a8a; --line:#2a2a2a; --space:#000; }
   * { box-sizing: border-box; }
