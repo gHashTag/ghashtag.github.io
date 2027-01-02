@@ -1061,15 +1061,15 @@ main { position: relative; z-index: 1; min-height: 100dvh; }
 .cal-bar { margin: 12px 16px 16px; }
 .cal-days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
 .cal-days::-webkit-scrollbar { display: none; }
-.cal-day { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 52px; height: 60px; border: 1px solid var(--kit-hair); border-radius: 10px; background: var(--kit-surface); color: var(--kit-muted); font: 500 11px Outfit, system-ui, sans-serif; cursor: pointer; transition: all .15s ease; }
+.cal-day { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 52px; height: 60px; border: 1px solid var(--kit-hair); border-radius: 10px; background: var(--kit-surface); color: var(--kit-muted); font: 500 11px Outfit, system-ui, sans-serif; cursor: pointer; transition: all .15s ease; text-align: center; }
 .cal-day:hover { border-color: var(--kit-metal); color: var(--kit-metal); }
 .cal-day.cal-today { border-color: var(--kit-metal); color: var(--kit-metal); background: rgba(124, 58, 237, .08); }
 .cal-day.cal-selected { border-color: var(--kit-metal); background: var(--kit-metal); color: #fff; }
 .cal-day.cal-selected .cal-dot { background: #fff; }
 .cal-day.cal-has-events .cal-dot { background: var(--kit-metal); }
-.cal-day-num { font-size: 15px; font-weight: 700; line-height: 1; margin-bottom: 1px; }
-.cal-day-name { font-size: 9px; opacity: .7; line-height: 1; }
-.cal-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; }
+.cal-day-num { display: block; text-align: center; font-size: 15px; font-weight: 700; line-height: 1; margin: 0; }
+.cal-day-name { display: block; text-align: center; font-size: 9px; opacity: .7; line-height: 1; margin: 0; }
+.cal-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; margin-left: auto; margin-right: auto; }
 .cal-empty { text-align: center; padding: 24px; color: var(--kit-muted); font: 500 13px Outfit, system-ui, sans-serif; }
 /* Hide event cards not matching selected day */
 .objects [data-event-day].cal-hide { display: none; }
