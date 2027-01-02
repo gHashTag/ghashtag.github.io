@@ -34,7 +34,7 @@ module clients {
         "f93d73293265d678143e97dd50be495377128138af983d1899df7ca911f9d6a9",
         "92a9fc007d64b597ce72217542c592077b9d0c21e7eea03b0c8ff59f142fb31d",
         "ee99eb0b285b5eaed7880200d3115b87bde909efd95b5bd4af7c24a9eee40bfc",
-        "0000000000000000000000000000000000000000000000000000000000000000"
+        "9d576a2e4e1f81f414237991ef674cfe5f92f1c207ee0ea4bcf025cf19b6f64b"
     ];
     pub const SPEC    : [4]str = [
         "t27-apps-clients: specs/givel.t27@043a02f2873ccf6b (factory build, goodtime design)",
