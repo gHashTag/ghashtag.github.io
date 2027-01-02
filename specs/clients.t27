@@ -21,7 +21,7 @@ module clients {
         "GIVEL",
         "Good Time Agency",
         "Leela",
-        "Аренда байков"
+        "Rental — аренда авто и байков на Панган"
     ];
     pub const NOTE    : [4]str = [
         "Guest card, events, tours, concierge.",
