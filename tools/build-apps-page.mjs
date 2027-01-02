@@ -2,13 +2,16 @@
 /*
  * build-apps-page.mjs -- generate apps/index.html from specs/clients.t27.
  *
- * The registry is the only source: every orb, its title, its kind, its
- * address and its build hash come out of the spec file. A registry that
- * does not parse is an error, never a partially rendered page.
+ * The registry is the only source: every client app's title, address and build
+ * hash come out of the spec file. A registry that does not parse is an error,
+ * never a partially rendered page.
  *
- * The page is a zero-gravity field: every published app is a glowing orb
- * that floats on its own path, with a halo of animated star particles
- * orbiting around it. A click on an orb opens that app.
+ * Only real clients are shown (PUBLISHED and KIND = "client"). Demo rows of the
+ * factory (Bakery, Teahouse) are not client apps and are not drawn.
+ *
+ * Each client carries its white wave rosette on a black starry ground, the same
+ * mark the welcome screens and the SWARM marketplace use
+ * (rosette(seed) from Kit/guilloche.ts). No colour, no spheres, no letter discs.
  *
  *   node tools/build-apps-page.mjs          # write apps/index.html
  *   node tools/build-apps-page.mjs --check  # compare with what is on disk
@@ -25,9 +28,10 @@ function parseRegistry(text) {
   const rows = (name) => {
     const m = text.match(new RegExp(name + '\\s*:\\s*\\[\\d*\\]\\s*(?:str|bool)\\s*=\\s*\\[([\\s\\S]*?)\\];'))
     if (!m) throw new Error(`registry: ${name} is missing`)
-    return [...m[1].matchAll(/"([^"]*)"|true|false/g)].map((x) => x[1] ?? (x[0] === 'true' ? true : false))
+    return [...m[1].matchAll(/"([^"]*)"|true|false/g)].map((x) => x[1] ?? (x[0] === 'true'))
   }
   const count = Number((text.match(/APP_COUNT\s*:\s*u32\s*=\s*(\d+)/) || [])[1])
+  const version = Number((text.match(/VERSION\s*:\s*u8\s*=\s*(\d+)/) || [])[1])
   const f = {
     id: rows('ID'), kind: rows('KIND'), title: rows('TITLE'), note: rows('NOTE'),
     url: rows('URL'), sha: rows('SHA256'), spec: rows('SPEC'), pub: rows('PUBLISHED'),
@@ -36,42 +40,66 @@ function parseRegistry(text) {
   for (const [k, v] of Object.entries(f)) if (v.length !== count) throw new Error(`registry: ${k} has ${v.length} rows, APP_COUNT says ${count}`)
   const ids = new Set(f.id)
   if (ids.size !== count) throw new Error('registry: duplicate client ids')
-  return f
+  return { f, version }
 }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
-/** One-letter mark of an app; two letters when the first word is short. */
-const markOf = (title) => {
-  const words = String(title).replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean)
-  if (words.length > 1 && words[0].length <= 3) return (words[0][0] + words[1][0]).toUpperCase()
-  return (words[0] || '?').slice(0, 2).toUpperCase()
+/** xmur3 into mulberry32 -- the same draw of guilloche.ts. */
+function draws(seed) {
+  let h = 1779033703 ^ seed.length
+  for (let i = 0; i < seed.length; i++) {
+    h = Math.imul(h ^ seed.charCodeAt(i), 3432918353)
+    h = (h << 13) | (h >>> 19)
+  }
+  return () => {
+    h = (h + 0x6d2b79f5) | 0
+    let t = Math.imul(h ^ (h >>> 15), 1 | h)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
 }
 
-function page(f) {
-  const real = f.id.filter((_, i) => f.pub[i] && f.kind[i] === 'client')
-  const apps = f.id.map((id, i) => ({
-    id,
-    title: f.title[i],
-    note: f.note[i],
-    kind: f.kind[i],
-    url: f.pub[i] ? f.url[i] : null,
-    sha: f.sha[i],
-    spec: f.spec[i],
-    mark: markOf(f.title[i]),
-  }))
-  const orbs = apps.map((a, i) => {
-    const demo = a.kind !== 'client'
-    const tag = demo ? 'demo' : 'client'
-    const href = a.url || '#'
-    const linkAttr = a.url ? `href="${esc(a.url)}"` : ''
-    const hue = (i * 47 + 205) % 360
-    return `      <a class="orb-wrap${demo ? ' is-demo' : ''}" ${linkAttr} data-orb="${i}" style="--hue:${hue};--i:${i}">
-        <span class="orb-ring" aria-hidden="true"></span>
-        <span class="orb" aria-hidden="true">${esc(a.mark)}</span>
-        <span class="orb-name">${esc(a.title)}</span>
-        <span class="orb-note">${esc(a.note)}</span>
-        <span class="orb-tag">${tag}</span>
+/** Closed curves around 0,0 inside a circle of radius 100, centre open. */
+function rosette(seed) {
+  const next = draws(seed)
+  const petals = 9 + 3 * Math.floor(next() * 4)
+  const weave = 3 + 3 * Math.floor(next() * 2)
+  const depth = 0.045 + next() * 0.03
+  const turn = next() * Math.PI
+  const count = 13
+  return Array.from({ length: count }, (_, k) => {
+    const t = k / (count - 1)
+    const base = 63 + 27 * t
+    const pts = Array.from({ length: 90 }, (_, i) => {
+      const a = (i / 90) * Math.PI * 2
+      const r = base * (1 + depth * Math.cos(petals * a + turn + t * Math.PI * 2) + 0.018 * Math.cos(weave * a - turn * 2 + t * Math.PI))
+      return `${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`
+    })
+    return `M${pts.join('L')}Z`
+  })
+}
+
+const ICONS = {
+  givel: '<path d="M5 21V6l7-3 7 3v15M3 21h18M9 9.5h1.5M13.5 9.5H15M9 13h1.5M13.5 13H15M9 16.5h1.5M13.5 16.5H15"/>',
+  goodtime: '<path d="M4.5 19.5l4.6-11.2 6.6 6.6-11.2 4.6zM12.5 4.5c.9 1.2 2.1 1.2 3 0M15.5 8.5c.9 1.2 2.1 1.2 3 0M10.5 2.2c.4.9 1.1 1.3 2 .9"/><circle cx="17.4" cy="4.2" r=".9" fill="currentColor" stroke="none"/><circle cx="19.2" cy="11.6" r=".9" fill="currentColor" stroke="none"/><circle cx="12.4" cy="3.3" r=".7" fill="currentColor" stroke="none"/>',
+  leela: '<circle cx="12" cy="12" r="2"/><path d="M12 10c-.4-2.2.4-4.6 2.5-4.6s2.4 2.7-.5 4.6M14 12c2.2-.4 4.6.4 4.6 2.5s-2.7 2.4-4.6-.5M12 14c.4 2.2-.4 4.6-2.5 4.6s-2.4-2.7.5-4.6M10 12c-2.2.4-4.6-.4-4.6-2.5s2.7-2.4 4.6.5M12 18v3"/>',
+  turbobot: '<path d="M12 3.2l2.7 5.8 6.3.7-4.7 4.2 1.3 6.2L12 17l-5.6 3.1 1.3-6.2L3 9.7l6.3-.7z"/>',
+}
+const FALLBACK_ICON = '<circle cx="12" cy="12" r="7"/>'
+
+function page(f, version) {
+  const clients = f.id.map((id, i) => ({
+    id, title: f.title[i], note: f.note[i], url: f.url[i], sha: f.sha[i],
+    pub: f.pub[i] && f.kind[i] === 'client',
+  })).filter((a) => a.pub)
+  const cards = clients.map((a, i) => {
+    const paths = rosette(a.id).map((d) => `<path d="${d}"/>`).join('')
+    const icon = ICONS[a.id] || FALLBACK_ICON
+    return `      <a class="mkt-card" href="${esc(a.url)}" data-app="${esc(a.id)}" style="--k:${i}" title="${esc(a.title)}">
+        <span class="mkt-sign" aria-hidden="true"><svg class="mkt-ring" viewBox="-100 -100 200 200">${paths}</svg><svg class="mkt-ico" viewBox="0 0 24 24">${icon}</svg></span>
+        <span class="mkt-name">${esc(a.title)}</span>
+        <span class="mkt-note">${esc(a.note)}</span>
       </a>`
   }).join('\n')
   return `<!doctype html>
@@ -81,99 +109,69 @@ function page(f) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Applications &mdash; t27.ai</title>
-<meta name="description" content="Every real client application on t27.ai, floating in zero gravity with a halo of star particles. Click an orb to open the app.">
+<meta name="description" content="Client applications on t27.ai: GIVEL, Good Time Agency, Leela, TurboBot Concierge. Open one from the SWARM marketplace.">
 <style>
   :root { --ink:#f8f8f8; --dim:#8a8a8a; --line:#2a2a2a; --space:#000; }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { min-height: 100%; }
   body { margin:0; background:var(--space); color:var(--ink); overflow-x:hidden;
          font:16px/1.55 "Outfit","JetBrains Mono",ui-monospace,monospace; }
   #stars { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   header { position:relative; z-index:2; display:flex; align-items:center; gap:14px;
            padding:22px 24px; border-bottom:1px solid rgba(255,255,255,.08);
            background:linear-gradient(#000c,#0000); backdrop-filter:blur(4px); }
-  header .mark { width:34px; height:34px; border-radius:50%;
-    background:conic-gradient(from 210deg,#2a2a2a 0deg,#a8b0ba 48deg,#f8f8f8 96deg,#3a3a3a 150deg,#2a2a2a 210deg); }
   header b { font-size:20px; letter-spacing:.06em; }
   header a { color:var(--dim); text-decoration:none; margin-left:auto; }
   header a:hover { color:var(--ink); }
   main { position:relative; z-index:1; padding:34px 24px 90px; max-width:1180px; margin:0 auto; }
   p.lede { color:var(--dim); max-width:64ch; margin:0 auto 8px; text-align:center; }
-  .field { position:relative; display:grid; gap:56px 34px; margin-top:34px;
-           grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); align-items:start; }
-  .orb-wrap { position:relative; display:flex; flex-direction:column; align-items:center;
-              text-align:center; text-decoration:none; color:inherit; padding:18px 10px 14px;
-              border-radius:24px; outline:none;
-              animation:float var(--dur,9s) ease-in-out infinite; animation-delay:calc(var(--i) * -1.7s);
-              transition:transform .3s ease; }
-  .orb-wrap:nth-child(3n+1) { --dur:8s; }
-  .orb-wrap:nth-child(3n+2) { --dur:10.5s; }
-  .orb-wrap:nth-child(3n) { --dur:12s; }
-  @keyframes float {
-    0%,100% { transform:translate3d(0,0,0) rotate(0deg); }
-    25% { transform:translate3d(6px,-16px,0) rotate(2deg); }
-    50% { transform:translate3d(-4px,-26px,0) rotate(-1.5deg); }
-    75% { transform:translate3d(-8px,-10px,0) rotate(1.5deg); }
-  }
-  .orb { position:relative; display:grid; place-items:center; width:104px; height:104px;
-         border-radius:50%; font-size:34px; font-weight:700; letter-spacing:.04em;
-         color:#fff; background:radial-gradient(circle at 32% 28%,
-           hsl(var(--hue) 90% 72%), hsl(var(--hue) 85% 42%) 58%, hsl(var(--hue) 80% 16%) 100%);
-         box-shadow:0 0 26px hsl(var(--hue) 95% 62% / .55),
-                    0 0 70px hsl(var(--hue) 95% 55% / .28),
-                    inset 0 0 22px hsl(var(--hue) 100% 88% / .35);
-         transition:transform .3s ease, box-shadow .3s ease; }
-  .orb-ring { position:absolute; top:50%; left:50%; width:156px; height:156px;
-              margin:-78px 0 0 -78px; border-radius:50%;
-              background:conic-gradient(from 0deg, transparent 0 35%, hsl(var(--hue) 95% 78% / .85) 48%,
-                         transparent 62% 88%, hsl(var(--hue) 95% 70% / .6) 96%, transparent 100%);
-              -webkit-mask:radial-gradient(circle, transparent 66%, #000 67%, #000 70%, transparent 71%);
-              mask:radial-gradient(circle, transparent 66%, #000 67%, #000 70%, transparent 71%);
-              animation:spin 14s linear infinite; opacity:.85; pointer-events:none; }
-  .orb-wrap:nth-child(2n) .orb-ring { animation-duration:19s; animation-direction:reverse; }
-  .orb-wrap:nth-child(3n) .orb-ring { animation-duration:25s; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .orb-wrap:hover .orb, .orb-wrap:focus-visible .orb { transform:scale(1.08);
-    box-shadow:0 0 36px hsl(var(--hue) 100% 68% / .85), 0 0 110px hsl(var(--hue) 100% 60% / .45),
-                inset 0 0 26px hsl(var(--hue) 100% 92% / .5); }
-  .orb-wrap:focus-visible { box-shadow:0 0 0 2px hsl(var(--hue) 95% 70%); }
-  .orb-name { margin-top:20px; font-size:18px; letter-spacing:.04em; }
-  .orb-note { margin-top:4px; color:var(--dim); font-size:13.5px; max-width:26ch; }
-  .orb-tag { margin-top:8px; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase;
-             border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:2px 10px; color:#c9d2dc; }
-  .orb-wrap.is-demo { opacity:.55; cursor:default; }
-  .orb-wrap.is-demo .orb { filter:saturate(.25); }
+  .field { position:relative; display:grid; gap:40px 28px; margin-top:34px;
+           grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; }
+  .mkt-card { position:relative; display:flex; flex-direction:column; align-items:center; text-align:center;
+              gap:8px; padding:18px 12px 18px; border:1px solid rgba(255,255,255,.1); border-radius:20px;
+              background:rgba(255,255,255,.02); text-decoration:none; color:inherit;
+              transition:border-color .25s ease, background .25s ease, transform .25s ease; }
+  .mkt-card:hover, .mkt-card:focus-visible { border-color:rgba(255,255,255,.4); background:rgba(255,255,255,.05);
+              transform:translateY(-2px); outline:none; }
+  .mkt-card:focus-visible { box-shadow:0 0 0 2px #f8f8f8; }
+  .mkt-sign { position:relative; display:grid; place-items:center; width:200px; height:200px; max-width:100%; }
+  .mkt-ring { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#f8f8f8;
+              stroke-width:1.05; stroke-linejoin:round; opacity:.78; animation:mkt-drift 42s linear infinite; }
+  .mkt-card:nth-child(2) .mkt-ring { animation-duration:52s; animation-direction:reverse; }
+  .mkt-card:nth-child(3) .mkt-ring { animation-duration:47s; }
+  .mkt-card:nth-child(4) .mkt-ring { animation-duration:57s; animation-direction:reverse; }
+  @keyframes mkt-drift { to { transform:rotate(360deg); } }
+  .mkt-ico { position:relative; width:52px; height:52px; fill:none; stroke:#f8f8f8; stroke-width:1.4;
+             stroke-linecap:round; stroke-linejoin:round; }
+  .mkt-name { font-size:18px; letter-spacing:.03em; }
+  .mkt-note { color:var(--dim); font-size:13px; max-width:30ch; }
   footer { position:relative; z-index:1; margin-top:40px; text-align:center; color:#5f6a75; font-size:12.5px; }
-  @media (prefers-reduced-motion: reduce) {
-    .orb-wrap, .orb-ring { animation:none; }
-  }
+  @media (max-width:900px) { .field { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 14px; }
+    .mkt-sign { width:150px; height:150px; } .mkt-name { font-size:16px; } }
+  @media (prefers-reduced-motion: reduce) { .mkt-ring { animation:none; } }
 </style>
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
 <header>
-  <div class="mark"></div><b>t27.ai / apps</b>
-  <a href="/">back to t27.ai</a>
+  <b>t27.ai / apps</b>
+  <a href="/#v-q-factory">back to SWARM</a>
 </header>
 <main>
-  <p class="lede">Real client applications, live on this host and floating in zero gravity.
-  Each orb carries its own halo of stars. Click an orb to open the app.</p>
+  <p class="lede">Client applications of t27.ai. Four clients, four wave marks, one SWARM marketplace.</p>
   <div class="field">
-${orbs}
+${cards}
   </div>
-  <footer>${real.length} client app${real.length === 1 ? '' : 's'} &mdash; registry v1 &mdash; generated from specs/clients.t27</footer>
+  <footer>${clients.length} client apps &mdash; registry v${version} &mdash; generated from specs/clients.t27</footer>
 </main>
 <script>
 (function () {
-  var APPS = ${JSON.stringify(apps)};
+  var APPS = ${JSON.stringify(clients.map(({ id, title, url, sha }) => ({ id, title, url, sha })))};
   var canvas = document.getElementById('stars');
   var ctx = canvas.getContext('2d');
   var W = 0, H = 0, DPR = Math.min(2, window.devicePixelRatio || 1);
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var stars = [];
-  var halos = [];
-  var nodes = [].slice.call(document.querySelectorAll('[data-orb]'));
-
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
@@ -181,7 +179,6 @@ ${orbs}
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     build();
   }
-
   function build() {
     stars = [];
     var count = Math.round(Math.min(420, (W * H) / 4200));
@@ -190,35 +187,9 @@ ${orbs}
         r: Math.random() * 1.3 + 0.25, a: Math.random() * 0.65 + 0.18,
         p: Math.random() * Math.PI * 2, s: Math.random() * 0.9 + 0.25 });
     }
-    // A halo of orbiting particles around every orb, centred on its screen position.
-    halos = [];
-    nodes.forEach(function (el, idx) {
-      var orb = el.querySelector('.orb');
-      if (!orb) return;
-      var r = orb.getBoundingClientRect();
-      var cx = r.left + r.width / 2 + window.scrollX;
-      var cy = r.top + r.height / 2 + window.scrollY;
-      var hue = 205 + idx * 47 % 360;
-      var parts = [];
-      var n = 34;
-      for (var k = 0; k < n; k++) {
-        parts.push({
-          ang: (k / n) * Math.PI * 2 + Math.random() * 0.5,
-          rad: 62 + Math.random() * 46,
-          size: Math.random() * 1.9 + 0.6,
-          speed: (Math.random() * 0.5 + 0.2) * (Math.random() < 0.5 ? 1 : -1),
-          tw: Math.random() * Math.PI * 2,
-          hue: (hue + (Math.random() * 50 - 25) + 360) % 360,
-          ell: 0.72 + Math.random() * 0.45
-        });
-      }
-      halos.push({ cx: cx, cy: cy, parts: parts, base: (idx % 5) * 0.9 });
-    });
   }
-
   function draw(t) {
     ctx.clearRect(0, 0, W, H);
-    var sy = window.scrollY;
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i];
       var tw = reduce ? 1 : (0.55 + 0.45 * Math.sin(t * 0.0012 * s.s + s.p));
@@ -228,49 +199,13 @@ ${orbs}
       ctx.arc(s.x, s.y + (reduce ? 0 : Math.sin(t * 0.0002 * s.s + s.p) * 8), s.r, 0, 6.2832);
       ctx.fill();
     }
-    for (var h = 0; h < halos.length; h++) {
-      var ho = halos[h];
-      var visY = ho.cy - sy;
-      if (visY < -260 || visY > H + 260) continue;
-      // Twinkling disc of light behind the orb's halo.
-      var g = ctx.createRadialGradient(ho.cx, visY, 40, ho.cx, visY, 128);
-      g.addColorStop(0, 'hsla(' + (205 + h * 47 % 360) + ',95%,70%,0.16)');
-      g.addColorStop(1, 'hsla(' + (205 + h * 47 % 360) + ',95%,60%,0)');
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(ho.cx, visY, 128, 0, 6.2832);
-      ctx.fill();
-      for (var k = 0; k < ho.parts.length; k++) {
-        var p = ho.parts[k];
-        var a = p.ang + (reduce ? 0 : t * 0.00035 * p.speed);
-        var dx = Math.cos(a) * p.rad;
-        var dy = Math.sin(a) * p.rad * p.ell + Math.sin(t * 0.001 + p.tw) * 5;
-        var tw2 = reduce ? 0.8 : 0.35 + 0.65 * Math.abs(Math.sin(t * 0.002 + p.tw));
-        ctx.globalAlpha = tw2;
-        ctx.fillStyle = 'hsl(' + p.hue + ',95%,' + (78 - p.size * 5) + '%)';
-        ctx.shadowColor = 'hsl(' + p.hue + ',100%,72%)';
-        ctx.shadowBlur = 8;
-        ctx.beginPath();
-        ctx.arc(ho.cx + dx, visY + dy, p.size, 0, 6.2832);
-        ctx.fill();
-      }
-      ctx.shadowBlur = 0;
-    }
     ctx.globalAlpha = 1;
     if (!reduce) requestAnimationFrame(draw);
   }
-
-  window.addEventListener('resize', function () { resize(); });
-  window.addEventListener('scroll', function () { /* drawn per frame */ }, { passive: true });
+  window.addEventListener('resize', resize);
   resize();
   requestAnimationFrame(draw);
-  if (reduce) { draw(0); }
-
-  // Analytics-free click hook: published orbs are real links; demos do nothing.
-  nodes.forEach(function (el) {
-    if (!el.getAttribute('href')) el.addEventListener('click', function (e) { e.preventDefault(); });
-  });
+  if (reduce) draw(0);
 })();
 </script>
 </body>
@@ -279,8 +214,8 @@ ${orbs}
 }
 
 const text = readFileSync(SPEC, 'utf8')
-const f = parseRegistry(text)
-const html = page(f)
+const { f, version } = parseRegistry(text)
+const html = page(f, version || 1)
 if (process.argv.includes('--check')) {
   const onDisk = readFileSync(OUT, 'utf8')
   if (onDisk !== html) { console.error('apps/index.html is not what the registry generates; run the generator'); process.exit(1) }
