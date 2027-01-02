@@ -21,13 +21,13 @@ module clients {
         "GIVEL",
         "Good Time Agency",
         "Leela",
-        "TurboBot Concierge"
+        "Аренда байков"
     ];
     pub const NOTE    : [4]str = [
         "Guest card, events, tours, concierge.",
         "Tours, events, guest card, tabs; partner onboarding machine in funnels/goodtime.t27.",
         "Leela: the ancient board game of self-knowledge, 72 squares and a die.",
-        "Concierge with a questionnaire, turbobot_concierge.t27."
+        "Аренда байков и скутеров. Один запрос — байк на день."
     ];
     pub const URL     : [4]str = ["/apps/givel/", "/apps/goodtime/", "/apps/leela/", "/apps/turbobot/"];
     pub const SHA256  : [4]str = [
