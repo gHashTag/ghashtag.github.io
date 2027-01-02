@@ -17,7 +17,7 @@ module clients {
 
     pub const ID      : [4]str = ["givel", "goodtime", "leela", "turbobot"];
     pub const KIND    : [4]str = ["client", "client", "client", "client"];
-    pub const TITLE   : [4]str = [
+    pub const TITLE : [4]str = [
         "GIVEL",
         "Good Time Agency",
         "Leela",

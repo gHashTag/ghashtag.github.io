@@ -78,8 +78,8 @@ const ICONS = {
 
 const APPS = [
   { id: 'givel', slug: 'givel', title: 'GIVEL', en: 'Phuket property and services', ru: 'Недвижимость и услуги на Пхукете' },
-  { id: 'goodtime', slug: 'goodtime', title: 'Good Time Agency', en: 'Tours, events and quests', ru: 'Туры, события и квесты' },
-  { id: 'leela', slug: 'leela', title: 'Leela', en: 'The board game of self-knowledge', ru: 'Настольная игра самопознания' },
+  { id: 'goodtime', slug: 'goodtime', title: 'Good Time Agency', en: 'Events and parties', ru: 'Туры, события и квесты' },
+  { id: 'leela', slug: 'leela', title: 'Leela', en: 'Knowledge and wisdom', ru: 'Настольная игра самопознания' },
   { id: 'turbobot', slug: 'turbobot', title: 'TurboBot Concierge', en: 'Home services in one request', ru: 'Домашние услуги одним запросом' },
 ]
 
