@@ -80,7 +80,7 @@ const APPS = [
   { id: 'givel', slug: 'givel', title: 'GIVEL', en: 'Phuket property and services', ru: 'Недвижимость и услуги на Пхукете' },
   { id: 'goodtime', slug: 'goodtime', title: 'Good Time Agency', en: 'Events and parties', ru: 'Туры, события и квесты' },
   { id: 'leela', slug: 'leela', title: 'Leela', en: 'Knowledge and wisdom', ru: 'Настольная игра самопознания' },
-  { id: 'rental', slug: 'rental', title: 'Аренда авто и байков', en: 'Car and bike rental', ru: 'Аренда авто и байков' },
+  { id: 'rental', slug: 'rental', title: 'Rental', en: 'Car and bike rental', ru: 'Rental' },
 ]
 
 const T = {
