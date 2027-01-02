@@ -113,6 +113,8 @@ ${cards}
 const CSS = `${CSS_START}
 .mkt{flex:none;position:relative;max-height:66vh;overflow:auto;padding:22px 20px 24px;background:#000;background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent 60%),radial-gradient(1px 1px at 34% 62%,#fff6,transparent 60%),radial-gradient(1.2px 1.2px at 58% 26%,#fff7,transparent 60%),radial-gradient(1px 1px at 78% 48%,#fff5,transparent 60%),radial-gradient(1px 1px at 90% 12%,#fff7,transparent 60%),radial-gradient(1px 1px at 22% 88%,#fff5,transparent 60%),radial-gradient(1px 1px at 66% 82%,#fff6,transparent 60%),radial-gradient(1px 1px at 46% 6%,#fff5,transparent 60%);border-bottom:1px solid rgba(255,255,255,.08)}
 .mkt *{box-sizing:border-box}
+/* On the SWARM view the course-helper chat must not cover the marketplace. */
+#v-q-factory:target~.chat,#v-q-factory:target~.chat-open{display:none}
 .mkt-k{margin:0 0 4px;color:#8a8a8a;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
 .mkt-t{margin:0 0 4px;color:#f8f8f8;font-size:26px;line-height:1.15;font-weight:700}
 .mkt-l{margin:0 0 16px;color:#9a9a9a;font-size:14px;max-width:70ch}
