@@ -101,13 +101,13 @@
         <span class="orb-ring" aria-hidden="true"></span>
         <span class="orb" aria-hidden="true">LE</span>
         <span class="orb-name">Leela</span>
-        <span class="orb-note">Concierge storefront, brand skin of the same engine.</span>
+        <span class="orb-note">Leela: the ancient board game of self-knowledge, 72 squares and a die.</span>
         <span class="orb-tag">client</span>
       </a>
       <a class="orb-wrap" href="/apps/turbobot/" data-orb="3" style="--hue:346;--i:3">
         <span class="orb-ring" aria-hidden="true"></span>
         <span class="orb" aria-hidden="true">TU</span>
-        <span class="orb-name">TurbotBot Concierge</span>
+        <span class="orb-name">TurboBot Concierge</span>
         <span class="orb-note">Concierge with a questionnaire, turbobot_concierge.t27.</span>
         <span class="orb-tag">client</span>
       </a>
@@ -130,7 +130,7 @@
 </main>
 <script>
 (function () {
-  var APPS = [{"id":"givel","title":"GIVEL","note":"Guest card, events, tours, concierge.","kind":"client","url":"/apps/givel/","sha":"f93d73293265d678143e97dd50be495377128138af983d1899df7ca911f9d6a9","spec":"t27-apps-clients: specs/givel.t27@043a02f2873ccf6b (factory build, goodtime design)","mark":"GI"},{"id":"goodtime","title":"Good Time Agency","note":"Tours, events, guest card, tabs; partner onboarding machine in funnels/goodtime.t27.","kind":"client","url":"/apps/goodtime/","sha":"c76da85174295bcf09a5d7b0d1f297c7c5143233a07eee321674545470a7815f","spec":"t27-apps-factory: examples/specs/goodtime.t27 (factory build, goodtime design)","mark":"GO"},{"id":"leela","title":"Leela","note":"Concierge storefront, brand skin of the same engine.","kind":"client","url":"/apps/leela/","sha":"ee99eb0b285b5eaed7880200d3115b87bde909efd95b5bd4af7c24a9eee40bfc","spec":"t27-apps-clients: specs/leela.t27@b9fbae00da303cc1 (factory build, board game)","mark":"LE"},{"id":"turbobot","title":"TurbotBot Concierge","note":"Concierge with a questionnaire, turbobot_concierge.t27.","kind":"client","url":"/apps/turbobot/","sha":"e5a95e6fac33415f5f5ff092e81d41b4ff6d39cdbf27213542cbd351489b2c23","spec":"t27-apps-clients: specs/turbobot.t27 (factory build, goodtime design)","mark":"TU"},{"id":"bakery","title":"Bakery (factory demo)","note":"Factory example app, not a client.","kind":"demo","url":null,"sha":"0000000000000000000000000000000000000000000000000000000000000000","spec":"t27-apps-factory: examples/specs/bakery.t27","mark":"BA"},{"id":"teahouse","title":"Teahouse (factory demo)","note":"Factory example app, not a client.","kind":"demo","url":null,"sha":"0000000000000000000000000000000000000000000000000000000000000000","spec":"t27-apps-factory: examples/specs/teahouse.t27","mark":"TE"}];
+  var APPS = [{"id":"givel","title":"GIVEL","note":"Guest card, events, tours, concierge.","kind":"client","url":"/apps/givel/","sha":"f93d73293265d678143e97dd50be495377128138af983d1899df7ca911f9d6a9","spec":"t27-apps-clients: specs/givel.t27@043a02f2873ccf6b (factory build, goodtime design)","mark":"GI"},{"id":"goodtime","title":"Good Time Agency","note":"Tours, events, guest card, tabs; partner onboarding machine in funnels/goodtime.t27.","kind":"client","url":"/apps/goodtime/","sha":"92a9fc007d64b597ce72217542c592077b9d0c21e7eea03b0c8ff59f142fb31d","spec":"t27-apps-factory: examples/specs/goodtime.t27 (factory build, goodtime design)","mark":"GO"},{"id":"leela","title":"Leela","note":"Leela: the ancient board game of self-knowledge, 72 squares and a die.","kind":"client","url":"/apps/leela/","sha":"ee99eb0b285b5eaed7880200d3115b87bde909efd95b5bd4af7c24a9eee40bfc","spec":"t27-apps-clients: specs/leela.t27@b9fbae00da303cc1 (factory build, board game)","mark":"LE"},{"id":"turbobot","title":"TurboBot Concierge","note":"Concierge with a questionnaire, turbobot_concierge.t27.","kind":"client","url":"/apps/turbobot/","sha":"e5a95e6fac33415f5f5ff092e81d41b4ff6d39cdbf27213542cbd351489b2c23","spec":"t27-apps-clients: specs/turbobot.t27 (factory build, goodtime design)","mark":"TU"},{"id":"bakery","title":"Bakery (factory demo)","note":"Factory example app, not a client.","kind":"demo","url":null,"sha":"0000000000000000000000000000000000000000000000000000000000000000","spec":"t27-apps-factory: examples/specs/bakery.t27","mark":"BA"},{"id":"teahouse","title":"Teahouse (factory demo)","note":"Factory example app, not a client.","kind":"demo","url":null,"sha":"0000000000000000000000000000000000000000000000000000000000000000","spec":"t27-apps-factory: examples/specs/teahouse.t27","mark":"TE"}];
   var canvas = document.getElementById('stars');
   var ctx = canvas.getContext('2d');
   var W = 0, H = 0, DPR = Math.min(2, window.devicePixelRatio || 1);
