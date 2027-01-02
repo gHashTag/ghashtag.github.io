@@ -10,7 +10,7 @@
 // phi^2 + 1/phi^2 = 3 | TRINITY
 
 module clients {
-    pub const VERSION : u8 = 3;
+    pub const VERSION : u8 = 4;
     pub const UPDATED : str = "2027-01-02";
     pub const APP_COUNT : u32 = 6;
 
@@ -34,10 +34,10 @@ module clients {
     ];
     pub const URL     : [6]str = ["/apps/givel/", "/apps/goodtime/", "/apps/leela/", "/apps/turbobot/", "/apps/bakery/", "/apps/teahouse/"];
     pub const SHA256  : [6]str = [
-        "f0515ff4b03d0d2a8dbd7a08b74c7c1f38aea6ecd86c672a2a4f279fb2bd34e6",
-        "dee0ea756fa259367ff917294608aa574ce82c6292e67c79bcb516c2a20bf861",
-        "c5ec7f33d25081d98b7c5de1bc37c76400fd7b58765d0ca9b72683b6a065c5e0",
-        "9a20d7517d419fe077dc979e2a5855b16b33dba1bae8e0bc0454e14c79947717",
+        "f93d73293265d678143e97dd50be495377128138af983d1899df7ca911f9d6a9",
+        "c76da85174295bcf09a5d7b0d1f297c7c5143233a07eee321674545470a7815f",
+        "ee99eb0b285b5eaed7880200d3115b87bde909efd95b5bd4af7c24a9eee40bfc",
+        "e5a95e6fac33415f5f5ff092e81d41b4ff6d39cdbf27213542cbd351489b2c23",
         "0000000000000000000000000000000000000000000000000000000000000000",
         "0000000000000000000000000000000000000000000000000000000000000000",
     ];
