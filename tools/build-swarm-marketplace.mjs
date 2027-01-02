@@ -5,7 +5,7 @@
  *
  * The SWARM item of the rail (#v-q-factory) opens the view #w-q-factory, an
  * iframe of the Queen factory. This script adds the marketplace band on top of
- * that view: the four client apps (GIVEL, Good Time Agency, Leela, TurboBot),
+ * that view: the three client apps (GIVEL, Good Time Agency, Leela),
  * each drawn with the white wave rosette from the welcome screens
  * (apps/vibee-editor/player/src/components/Kit/guilloche.ts: rosette(seed)),
  * on a black starry ground. Links go to /apps/<slug>/, the app launch address.
@@ -72,20 +72,17 @@ const ICONS = {
   goodtime: '<path d="M4.5 19.5l4.6-11.2 6.6 6.6-11.2 4.6zM12.5 4.5c.9 1.2 2.1 1.2 3 0M15.5 8.5c.9 1.2 2.1 1.2 3 0M10.5 2.2c.4.9 1.1 1.3 2 .9"/><circle cx="17.4" cy="4.2" r=".9" fill="currentColor" stroke="none"/><circle cx="19.2" cy="11.6" r=".9" fill="currentColor" stroke="none"/><circle cx="12.4" cy="3.3" r=".7" fill="currentColor" stroke="none"/>',
   // flower
   leela: '<circle cx="12" cy="12" r="2"/><path d="M12 10c-.4-2.2.4-4.6 2.5-4.6s2.4 2.7-.5 4.6M14 12c2.2-.4 4.6.4 4.6 2.5s-2.7 2.4-4.6-.5M12 14c.4 2.2-.4 4.6-2.5 4.6s-2.4-2.7.5-4.6M10 12c-2.2.4-4.6-.4-4.6-2.5s2.7-2.4 4.6.5M12 18v3"/>',
-  // star
-  turbobot: '<path d="M12 3.2l2.7 5.8 6.3.7-4.7 4.2 1.3 6.2L12 17l-5.6 3.1 1.3-6.2L3 9.7l6.3-.7z"/>',
 }
 
 const APPS = [
   { id: 'givel', slug: 'givel', title: 'GIVEL', en: 'Phuket property and services', ru: 'Недвижимость и услуги на Пхукете' },
   { id: 'goodtime', slug: 'goodtime', title: 'Good Time Agency', en: 'Events and parties', ru: 'Туры, события и квесты' },
   { id: 'leela', slug: 'leela', title: 'Leela', en: 'Knowledge and wisdom', ru: 'Настольная игра самопознания' },
-  { id: 'turbobot', slug: 'turbobot', title: 'Rental — аренда авто и байков на Панган', en: 'Rental — car and bike rental on Phangan', ru: 'Аренда авто и байков на Панган' },
 ]
 
 const T = {
-  en: { kicker: 'CLIENT APPS', title: 'Client marketplace', lede: 'Four client apps live on t27.ai. Each mark is its own wave rosette. Open an app from here.' },
-  ru: { kicker: 'КЛИЕНТСКИЕ ПРИЛОЖЕНИЯ', title: 'Маркетплейс клиентов', lede: 'Четыре клиентских приложения на t27.ai. У каждого свой волновой знак. Откройте приложение отсюда.' },
+  en: { kicker: 'CLIENT APPS', title: 'Client marketplace', lede: 'Three client apps live on t27.ai. Each mark is its own wave rosette. Open an app from here.' },
+  ru: { kicker: 'КЛИЕНТСКИЕ ПРИЛОЖЕНИЯ', title: 'Маркетплейс клиентов', lede: 'Три клиентских приложения на t27.ai. У каждого свой волновой знак. Откройте приложение отсюда.' },
 }
 
 function fragment(lang) {

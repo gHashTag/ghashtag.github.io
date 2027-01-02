@@ -84,7 +84,6 @@ const ICONS = {
   givel: '<path d="M5 21V6l7-3 7 3v15M3 21h18M9 9.5h1.5M13.5 9.5H15M9 13h1.5M13.5 13H15M9 16.5h1.5M13.5 16.5H15"/>',
   goodtime: '<path d="M4.5 19.5l4.6-11.2 6.6 6.6-11.2 4.6zM12.5 4.5c.9 1.2 2.1 1.2 3 0M15.5 8.5c.9 1.2 2.1 1.2 3 0M10.5 2.2c.4.9 1.1 1.3 2 .9"/><circle cx="17.4" cy="4.2" r=".9" fill="currentColor" stroke="none"/><circle cx="19.2" cy="11.6" r=".9" fill="currentColor" stroke="none"/><circle cx="12.4" cy="3.3" r=".7" fill="currentColor" stroke="none"/>',
   leela: '<circle cx="12" cy="12" r="2"/><path d="M12 10c-.4-2.2.4-4.6 2.5-4.6s2.4 2.7-.5 4.6M14 12c2.2-.4 4.6.4 4.6 2.5s-2.7 2.4-4.6-.5M12 14c.4 2.2-.4 4.6-2.5 4.6s-2.4-2.7.5-4.6M10 12c-2.2.4-4.6-.4-4.6-2.5s2.7-2.4 4.6.5M12 18v3"/>',
-  turbobot: '<path d="M12 3.2l2.7 5.8 6.3.7-4.7 4.2 1.3 6.2L12 17l-5.6 3.1 1.3-6.2L3 9.7l6.3-.7z"/>',
 }
 const FALLBACK_ICON = '<circle cx="12" cy="12" r="7"/>'
 
@@ -109,7 +108,7 @@ function page(f, version) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Applications &mdash; t27.ai</title>
-<meta name="description" content="Client applications on t27.ai: GIVEL, Good Time Agency, Leela, TurboBot Concierge. Open one from the SWARM marketplace.">
+<meta name="description" content="Client applications on t27.ai: GIVEL, Good Time Agency, Leela. Open one from the SWARM marketplace.">
 <style>
   :root { --ink:#f8f8f8; --dim:#8a8a8a; --line:#2a2a2a; --space:#000; }
   * { box-sizing: border-box; }
