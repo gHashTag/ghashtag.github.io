@@ -35,7 +35,7 @@ module clients {
     pub const URL     : [6]str = ["/apps/givel/", "/apps/goodtime/", "/apps/leela/", "/apps/turbobot/", "/apps/bakery/", "/apps/teahouse/"];
     pub const SHA256  : [6]str = [
         "f93d73293265d678143e97dd50be495377128138af983d1899df7ca911f9d6a9",
-        "c76da85174295bcf09a5d7b0d1f297c7c5143233a07eee321674545470a7815f",
+        "92a9fc007d64b597ce72217542c592077b9d0c21e7eea03b0c8ff59f142fb31d",
         "ee99eb0b285b5eaed7880200d3115b87bde909efd95b5bd4af7c24a9eee40bfc",
         "e5a95e6fac33415f5f5ff092e81d41b4ff6d39cdbf27213542cbd351489b2c23",
         "0000000000000000000000000000000000000000000000000000000000000000",
